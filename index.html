@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blok Savdo Hisoboti (Aniq Skitka Tizimi)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 15px;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .header-section {
+            margin-bottom: 15px;
+            border-bottom: 2px solid #1F497D;
+            padding-bottom: 10px;
+        }
+        .header-section h2 {
+            margin: 0;
+            color: #1F497D;
+            font-size: 18px;
+        }
+        .meta-info {
+            margin-top: 5px;
+            font-size: 13px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            background-color: white;
+        }
+        th, td {
+            border: 1px solid #ced4da;
+            padding: 4px 3px;
+            text-align: center;
+        }
+        
+        .cat-header {
+            background-color: #1F497D;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .prod-name-header {
+            background-color: #DCE6F1;
+            color: #000;
+            font-weight: bold;
+            height: 120px;
+            vertical-align: bottom;
+            padding-bottom: 10px;
+        }
+        .prod-name-header span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: left;
+            white-space: nowrap;
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+        
+        .price-header {
+            background-color: #DCE6F1;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .client-cell {
+            text-align: left;
+            background-color: #fff;
+            padding: 0;
+        }
+        .client-cell input {
+            width: 100%;
+            height: 28px;
+            border: none;
+            background: transparent;
+            padding-left: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            outline: none;
+        }
+        
+        tr:nth-child(even) .client-cell {
+            background-color: #F2F5F9;
+        }
+        tr:nth-child(even) .input-cell {
+            background-color: #FFF9E6;
+        }
+        
+        .input-cell {
+            background-color: #FFF2CC;
+            padding: 0;
+        }
+        .input-cell input {
+            width: 100%;
+            height: 28px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+            outline: none;
+        }
+        .input-cell input:focus {
+            background-color: #ffeb3b;
+        }
+        
+        .total-col-head {
+            background-color: #1F497D;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+        .discount-5-head {
+            background-color: #D9534F;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+        .discount-10-head {
+            background-color: #F0AD4E;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+        
+        .row-total-qty, .row-total-sum, .row-sum-5, .row-sum-10 {
+            font-weight: bold;
+            background-color: #f8f9fa;
+            text-align: right;
+            padding-right: 5px;
+        }
+        .row-total-qty {
+            text-align: center;
+        }
+        
+        .grand-total-row {
+            background-color: #D8E4BC !important;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .grand-total-row td {
+            background-color: #D8E4BC !important;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                border-radius: 0;
+            }
+            input::-webkit-outer-spin-button,
+            input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            input[type=number] {
+                -moz-appearance: textfield;
+            }
+            .no-print {
+                display: none;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 5mm 3mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h2>_________________</h2>
+        <div class="meta-info">Sana: __.__._____ | Agent: _______</div>
+    </div>
+
+    <table id="reportTable">
+        <thead>
+            <tr>
+                <th class="cat-header" style="min-width: 130px;">Mijoz Ismi / Nomi</th>
+                <th class="cat-header" colspan="10">Banka (CAN) - [1b = 24шт]</th>
+                <th class="cat-header" colspan="7">Butilka (RGB) - [1b = 20шт]</th>
+                <th class="cat-header" colspan="3">Baklashka (PET) - [1b = 6шт]</th>
+                <th class="total-col-head" rowspan="3" style="width: 50px;">Jami Blok</th>
+                <th class="total-col-head" rowspan="3" style="width: 100px;">Umumiy Summa
+                <th class="discount-5-head" rowspan="3" style="width: 100px;">5%<br>
+                <th class="discount-10-head" rowspan="3" style="width: 100px;">10%<br>
+            </tr>
+            
+            <tr>
+                <th style="background-color: #1F497D;"></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Lite CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Orig CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Unfilt CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Spec CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Tuborg Green CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Svetliy CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Export CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Krepkiy CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Unfilt CAN 0.45L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Carlsberg Pils CAN 0.45L</span></th>
+                
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Lite RGB 0.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Orig RGB 0.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="false"><span>Sarbast Spec RGB 0.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Tuborg Green RGB 0.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Svetliy RGB 0.47L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Gus Export RGB 0.47L</span></th>
+                <th class="prod-name-header" data-is-sarbast="false" data-is-pet="false"><span>Carlsberg Pils RGB 0.45L</span></th>
+                
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="true"><span>Sarbast Lite PET 1.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="true"><span>Sarbast Orig PET 1.5L</span></th>
+                <th class="prod-name-header" data-is-sarbast="true" data-is-pet="true"><span>Sarbast Spec PET 1.5L</span></th>
+            </tr>
+            
+            <tr class="price-header">
+                <td>Blok Narxi (So'm):</td>
+                <td data-price="241529.76">241 530</td>
+                <td data-price="241529.76">241 530</td>
+                <td data-price="261692.88">261 693</td>
+                <td data-price="261692.88">261 693</td>
+                <td data-price="321968.16">321 968</td>
+                <td data-price="301958.16">301 958</td>
+                <td data-price="301958.16">301 958</td>
+                <td data-price="301958.16">301 958</td>
+                <td data-price="301958.16">301 958</td>
+                <td data-price="361896.24">361 896</td>
+                
+                <td data-price="218077.40">218 077</td>
+                <td data-price="218077.40">218 077</td>
+                <td data-price="234854.60">234 855</td>
+                <td data-price="268306.80">268 307</td>
+                <td data-price="251631.80">251 632</td>
+                <td data-price="251631.80">251 632</td>
+                <td data-price="301580.20">301 580</td>
+                
+                <td data-price="115478.88">115 479</td>
+                <td data-price="115478.88">115 479</td>
+                <td data-price="115478.88">115 479</td>
+            </tr>
+        </thead>
+        <tbody>
+            <script>
+                const rowCount = 15;
+                const numProducts = 20;
+                
+                for(let r = 0; r < rowCount; r++) {
+                    document.write(`
+                        <tr class="client-row">
+                            <td class="client-cell">
+                                <input type="text" placeholder="Mijoz nomi..." class="client-name-input">
+                            </td>
+                    `);
+                    for(let p = 0; p < numProducts; p++) {
+                        document.write(`
+                            <td class="input-cell">
+                                <input type="number" step="0.01" min="0" class="qty-input" oninput="calculateTotals()">
+                            </td>
+                        `);
+                    }
+                    document.write(`
+                            <td class="row-total-qty" id="row-qty-${r}"></td>
+                            <td class="row-total-sum" id="row-sum-${r}"></td>
+                            <td class="row-sum-5" id="row-sum5-${r}" style="color: #C9302C;"></td>
+                            <td class="row-sum-10" id="row-sum10-${r}" style="color: #F0AD4E; background-color: #FFFDF7;"></td>
+                        </tr>
+                    `);
+                }
+            </script>
+            
+            <tr class="grand-total-row">
+                <td style="text-align: right; padding-right: 10px;">JAMI:</td>
+                <script>
+                    for(let p = 0; p < numProducts; p++) {
+                        document.write(`<td id="col-total-${p}"></td>`);
+                    }
+                </script>
+                <td id="grand-total-qty" style="text-align: center;"></td>
+                <td id="grand-total-sum"></td>
+                <td id="grand-total-sum5" style="color: #C9302C;"></td>
+                <td id="grand-total-sum10" style="color: #EC971F;"></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="no-print" style="margin-top: 15px; text-align: right;">
+        <button onclick="window.print()" style="padding: 8px 20px; font-weight: bold; background-color: #1F497D; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;">Chop etish (PDF / Pechat)</button>
+    </div>
+</div>
+
+<script>
+    function calculateTotals() {
+        const table = document.getElementById('reportTable');
+        const rows = table.getElementsByClassName('client-row');
+        
+        const nameHeaders = table.getElementsByClassName('prod-name-header');
+        const priceCells = table.getElementsByClassName('price-header')[0].getElementsByTagName('td');
+        
+        let productsMeta = [];
+        for (let i = 0; i < nameHeaders.length; i++) {
+            productsMeta.push({
+                price: parseFloat(priceCells[i+1].getAttribute('data-price')),
+                isSarbast: nameHeaders[i].getAttribute('data-is-sarbast') === "true",
+                isPet: nameHeaders[i].getAttribute('data-is-pet') === "true"
+            });
+        }
+        
+        let colTotals = new Array(productsMeta.length).fill(0);
+        let grandTotalQty = 0;
+        let grandTotalSum = 0;
+        let grandTotalSum5 = 0;
+        let grandTotalSum10 = 0;
+        
+        for (let r = 0; r < rows.length; r++) {
+            const inputs = rows[r].getElementsByClassName('qty-input');
+            let rowQty = 0;
+            let rowSum = 0;    // Original Jami
+            let rowSum5 = 0;   // Sarbast 5% lik hisoblangan jami
+            let rowSum10 = 0;  // Sarbast PET 10% lik hisoblangan jami
+            let hasValue = false;
+            
+            for (let c = 0; c < inputs.length; c++) {
+                let val = parseFloat(inputs[c].value) || 0;
+                if (val < 0) val = 0;
+                
+                if(inputs[c].value !== "") {
+                    hasValue = true;
+                }
+                
+                let origPrice = productsMeta[c].price;
+                rowQty += val;
+                colTotals[c] += val;
+                
+                // 1. Original summani yig'ish
+                rowSum += val * origPrice;
+                
+                // 2. Sarbast 5% ustuni uchun narx mantiqi
+                if (productsMeta[c].isSarbast) {
+                    rowSum5 += val * (origPrice * 0.95); // 5% skitka tushirilgan narx
+                } else {
+                    rowSum5 += val * origPrice; // Skitka yo'q mahsulotlar o'z narxida
+                }
+                
+                // 3. Sarbast PET 10% ustuni uchun narx mantiqi
+                if (productsMeta[c].isSarbast && productsMeta[c].isPet) {
+                    rowSum10 += val * (origPrice * 0.90); // Faqat PET 10% skitka
+                } else if (productsMeta[c].isSarbast) {
+                    rowSum10 += val * (origPrice * 0.95); // PET bo'lmagan Sarbastlar baribir 5% skitka holatida qoladi
+                } else {
+                    rowSum10 += val * origPrice; // Qolgan markalar o'z narxida
+                }
+            }
+            
+            if (hasValue || rowQty > 0) {
+                document.getElementById(`row-qty-${r}`).innerText = rowQty % 1 === 0 ? rowQty : rowQty.toFixed(2);
+                document.getElementById(`row-sum-${r}`).innerText = rowSum.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById(`row-sum5-${r}`).innerText = rowSum5.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById(`row-sum10-${r}`).innerText = rowSum10.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                document.getElementById(`row-qty-${r}`).innerText = "";
+                document.getElementById(`row-sum-${r}`).innerText = "";
+                document.getElementById(`row-sum5-${r}`).innerText = "";
+                document.getElementById(`row-sum10-${r}`).innerText = "";
+            }
+            
+            grandTotalQty += rowQty;
+            grandTotalSum += rowSum;
+            grandTotalSum5 += rowSum5;
+            grandTotalSum10 += rowSum10;
+        }
+        
+        for (let c = 0; c < colTotals.length; c++) {
+            if (colTotals[c] > 0) {
+                document.getElementById(`col-total-${c}`).innerText = colTotals[c] % 1 === 0 ? colTotals[c] : colTotals[c].toFixed(2);
+            } else {
+                document.getElementById(`col-total-${c}`).innerText = "";
+            }
+        }
+        
+        document.getElementById('grand-total-qty').innerText = grandTotalQty > 0 ? (grandTotalQty % 1 === 0 ? grandTotalQty : grandTotalQty.toFixed(2)) : "";
+        document.getElementById('grand-total-sum').innerText = grandTotalSum > 0 ? grandTotalSum.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+        document.getElementById('grand-total-sum5').innerText = grandTotalSum5 > 0 ? grandTotalSum5.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+        document.getElementById('grand-total-sum10').innerText = grandTotalSum10 > 0 ? grandTotalSum10.toLocaleString('uz-UZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+    }
+    
+    window.onload = calculateTotals;
+</script>
+
+</body>
+</html>
